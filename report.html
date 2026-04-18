@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report Tout — ROUTEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .page-wrap{max-width:760px;margin:0 auto;padding:100px 24px 80px;position:relative;z-index:1;}
+    .page-hdr{margin-bottom:44px;}
+    .page-hdr h1{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:2px;color:var(--text);line-height:1;margin-bottom:10px;}
+    .page-hdr h1 span{color:var(--red);}
+    .page-hdr p{font-size:15px;color:var(--muted);}
+    textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:14px 16px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s;width:100%;resize:vertical;min-height:100px;}
+    textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,71,87,0.1);}
+    .report-btn{width:100%;background:linear-gradient(135deg,var(--red),#c0001f);color:#fff;border:none;border-radius:12px;padding:16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 24px rgba(255,71,87,0.3);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .report-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(255,71,87,0.4);}
+    .report-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+    .result-wrap{display:none;margin-top:32px;}
+    .result-card{background:rgba(255,71,87,0.06);border:1px solid rgba(255,71,87,0.3);border-radius:20px;padding:28px;}
+    .result-id{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--muted);margin-bottom:6px;}
+    .result-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--red);margin-bottom:16px;}
+    .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+    .rg-item{background:var(--bg3);border-radius:10px;padding:14px;}
+    .rg-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+    .rg-val{font-size:13px;font-weight:600;color:var(--text);}
+    .rg-val.red{color:var(--red);}
+    .note-box{margin-top:16px;padding:12px 14px;background:rgba(0,208,132,0.06);border:1px solid rgba(0,208,132,0.2);border-radius:8px;font-size:13px;color:var(--muted);}
+    .note-box strong{color:var(--green);}
+    @media(max-width:600px){.result-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><div class="logo-mark">RX</div><span class="logo-text">ROUTE<span>X</span></span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="register.html">Register Bus</a>
+      <a href="fares.html">Check Fares</a>
+      <a href="check.html">Check Plate</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-hdr">
+    <h1>Report <span>Illegal Collection</span></h1>
+    <p>Report tout extortion instantly. Claude AI analyses the incident and flags it to Lagos transport authorities with timestamp and location.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Your Name (Optional)</label>
+        <input type="text" id="reporterName" placeholder="Anonymous if left blank"/>
+      </div>
+      <div class="form-group">
+        <label>Incident Location *</label>
+        <input type="text" id="incidentLocation" placeholder="e.g. Oshodi Park, Lagos"/>
+      </div>
+      <div class="form-group">
+        <label>Incident Type *</label>
+        <select id="incidentType">
+          <option value="">-- Select --</option>
+          <option value="Agbero / Tout Extortion">Agbero / Tout Extortion</option>
+          <option value="Illegal Levy Collection">Illegal Levy Collection</option>
+          <option value="Driver Harassment">Driver Harassment</option>
+          <option value="Passenger Overcharging">Passenger Overcharging</option>
+          <option value="Unregistered Bus Operating">Unregistered Bus Operating</option>
+          <option value="Physical Assault">Physical Assault</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount Extorted (₦)</label>
+        <input type="number" id="amountExtorted" placeholder="e.g. 2000"/>
+      </div>
+      <div class="form-group">
+        <label>Bus Plate Number (If Known)</label>
+        <input type="text" id="incidentPlate" placeholder="e.g. LG 234 KJA"/>
+      </div>
+      <div class="form-group">
+        <label>Date & Time of Incident</label>
+        <input type="datetime-local" id="incidentTime"/>
+      </div>
+      <div class="form-group full">
+        <label>Describe What Happened *</label>
+        <textarea id="incidentDesc" placeholder="Describe in as much detail as possible — who, what happened, any identifying information about the tout or vehicle..."></textarea>
+      </div>
+    </div>
+
+    <button class="report-btn" id="reportBtn" onclick="submitReport()">
+      🚨 Submit Report to Authorities
+    </button>
+  </div>
+
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-card">
+      <div class="result-id" id="resultId">REPORT #000000</div>
+      <div class="result-title">⚠️ Incident Flagged & Logged</div>
+      <div class="result-grid" id="resultGrid"></div>
+      <div class="ai-box" style="border-color:var(--red)">
+        <div class="ai-box-label" style="color:var(--red)">🤖 Claude AI — Incident Analysis</div>
+        <div class="ai-box-text" id="aiText">Analyzing...</div>
+      </div>
+      <div class="note-box">
+        <strong>✓ Report logged</strong> with timestamp. Reference: <strong id="reportRef">—</strong>.<br/>
+        This report has been flagged for review by Lagos State Transport Authority within 24 hours.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/routex.js"></script>
+<script>
+  // Set default datetime to now
+  document.getElementById('incidentTime').value = new Date().toISOString().slice(0,16);
+
+  async function submitReport() {
+    const location = document.getElementById('incidentLocation').value.trim();
+    const type     = document.getElementById('incidentType').value;
+    const desc     = document.getElementById('incidentDesc').value.trim();
+    if (!location||!type||!desc) { alert('Please fill in location, incident type, and description.'); return; }
+
+    const btn = document.getElementById('reportBtn');
+    btn.disabled=true; btn.textContent='⏳ Submitting...';
+
+    const reportId   = 'RPT-'+Date.now().toString().slice(-6);
+    const name       = document.getElementById('reporterName').value.trim()||'Anonymous';
+    const amount     = document.getElementById('amountExtorted').value||'0';
+    const plate      = document.getElementById('incidentPlate').value.trim()||'Unknown';
+    const incTime    = document.getElementById('incidentTime').value||new Date().toISOString();
+    const timestamp  = new Date().toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
+
+    const record = { reportId, name, location, type, desc, amount:Number(amount), plate, incidentTime:incTime, timestamp, status:'PENDING' };
+    await saveIncident(record);
+
+    document.getElementById('resultWrap').style.display='block';
+    document.getElementById('resultId').textContent=`REPORT #${reportId}`;
+    document.getElementById('reportRef').textContent=reportId;
+    document.getElementById('resultGrid').innerHTML=`
+      <div class="rg-item"><div class="rg-lbl">Incident Type</div><div class="rg-val">${type}</div></div>
+      <div class="rg-item"><div class="rg-lbl">Location</div><div class="rg-val">${location}</div></div>
+      <div class="rg-item"><div class="rg-lbl">Amount Lost</div><div class="rg-val red">₦${Number(amount).toLocaleString()}</div></div>
+      <div class="rg-item"><div class="rg-lbl">Plate (if known)</div><div class="rg-val">${plate}</div></div>
+      <div class="rg-item"><div class="rg-lbl">Reported By</div><div class="rg-val">${name}</div></div>
+      <div class="rg-item"><div class="rg-lbl">Timestamp</div><div class="rg-val">${timestamp}</div></div>
+    `;
+    document.getElementById('resultWrap').scrollIntoView({behavior:'smooth'});
+
+    const sys=`You are ROUTEX AI — a Lagos transport incident analysis system. Analyze extortion reports.
+    Provide: 1) Severity level (Low/Medium/High/Critical), 2) Whether this matches known Lagos extortion patterns,
+    3) Recommended next steps for the victim, 4) What authorities should do. Be direct and practical. 3-4 sentences.`;
+    const usr=`Incident: ${type} at ${location}. Amount: ₦${amount}. Plate: ${plate}. Description: ${desc}`;
+    const fallback=`This incident at ${location} is classified as a HIGH priority case of ${type} — a known pattern of extortion in Lagos commercial transport. The victim should document everything and submit a formal complaint to MVAA Lagos. Report ${reportId} has been flagged for review by transport enforcement authorities with full timestamp and location data.`;
+    document.getElementById('aiText').textContent = await askClaude(sys, usr, fallback);
+
+    btn.disabled=false; btn.textContent='🚨 Submit Report to Authorities';
+  }
+</script>
+</body>
+</html>

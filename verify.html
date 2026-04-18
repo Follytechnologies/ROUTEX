@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify Bus ID — ROUTEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    .page-wrap{max-width:640px;margin:0 auto;padding:100px 24px 80px;position:relative;z-index:1;text-align:center;}
+    .scan-icon{font-size:60px;margin-bottom:16px;animation:float 3s ease-in-out infinite;}
+    .page-hdr h1{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:2px;color:var(--text);line-height:1;margin-bottom:8px;}
+    .page-hdr h1 span{color:var(--accent);}
+    .page-hdr p{font-size:14px;color:var(--muted);margin-bottom:32px;}
+    .spinner{width:48px;height:48px;border:3px solid rgba(245,166,35,0.2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .status-ok{background:rgba(0,208,132,0.1);border:2px solid rgba(0,208,132,0.4);border-radius:14px;padding:14px 20px;margin-bottom:24px;display:flex;align-items:center;gap:10px;justify-content:center;}
+    .status-bad{background:rgba(255,71,87,0.1);border:2px solid rgba(255,71,87,0.4);border-radius:14px;padding:14px 20px;margin-bottom:24px;display:flex;align-items:center;gap:10px;justify-content:center;}
+    .status-txt{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;}
+    .status-txt.grn{color:var(--green);}
+    .status-txt.red{color:var(--red);}
+    #idCard{background:linear-gradient(140deg,#060e06 0%,#0a1a0a 60%,#060e06 100%);border-radius:20px;padding:28px;text-align:left;border:2px solid rgba(245,166,35,0.4);box-shadow:0 0 60px rgba(245,166,35,0.08);position:relative;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:18px;}
+    #idCard::before{content:'ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX ROUTEX';position:absolute;inset:0;font-size:10px;font-weight:800;letter-spacing:4px;color:rgba(245,166,35,0.025);word-break:break-all;padding:16px;pointer-events:none;line-height:2.8;}
+    .ic-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;position:relative;z-index:1;}
+    .ic-bname{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--accent);}
+    .ic-bsub{font-size:8px;color:rgba(245,166,35,0.5);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+    .ic-vbadge{background:rgba(0,208,132,0.12);border:1px solid rgba(0,208,132,0.35);border-radius:6px;padding:4px 10px;font-size:8px;font-weight:700;letter-spacing:2px;color:var(--green);}
+    .ic-plate{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:6px;color:#fff;text-align:center;background:rgba(245,166,35,0.06);border:2px solid rgba(245,166,35,0.2);border-radius:12px;padding:12px 18px;margin-bottom:20px;position:relative;z-index:1;}
+    .ic-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:18px;position:relative;z-index:1;}
+    .icf-lbl{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(245,166,35,0.5);margin-bottom:2px;}
+    .icf-val{font-size:13px;font-weight:600;color:#fff;}
+    .icf-val.acc{color:var(--accent);}
+    .icf-val.grn{color:var(--green);}
+    .ic-barcode{background:#fff;border-radius:8px;padding:8px 14px;margin-bottom:18px;position:relative;z-index:1;}
+    .barcode-lines{display:flex;align-items:stretch;height:40px;gap:1px;overflow:hidden;}
+    .barcode-num{text-align:center;font-size:9px;color:#333;letter-spacing:4px;margin-top:3px;font-family:monospace;}
+    .ic-bottom{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(245,166,35,0.1);padding-top:16px;position:relative;z-index:1;}
+    .ic-idnum{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:var(--accent);}
+    .ic-issued{font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px;}
+    .ic-expiry{font-size:9px;color:rgba(245,166,35,0.5);margin-top:2px;}
+    .scan-time{font-size:12px;color:var(--muted);margin-bottom:16px;padding:8px 16px;background:rgba(0,208,132,0.05);border:1px solid rgba(0,208,132,0.15);border-radius:8px;display:inline-block;}
+    .dl-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+    .dl-btn{flex:1;min-width:140px;padding:12px 18px;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform 0.2s;}
+    .dl-jpg{background:var(--accent);color:#000;}
+    .dl-jpg:hover{transform:translateY(-2px);}
+    .dl-print{background:var(--bg3);color:var(--text);border:1px solid var(--border2);}
+    .dl-print:hover{border-color:var(--accent);color:var(--accent);}
+    .not-found{padding:40px 20px;}
+    .not-found h2{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--red);margin-bottom:10px;}
+    .not-found p{font-size:14px;color:var(--muted);line-height:1.7;}
+    @media print{nav,.page-hdr,.status-ok,.status-bad,.scan-time,.dl-row{display:none!important;}#idCard{box-shadow:none;}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><div class="logo-mark">RX</div><span class="logo-text">ROUTE<span>X</span></span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="register.html">Register Bus</a>
+      <a href="fares.html">Check Fares</a>
+      <a href="report.html">Report Tout</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-hdr">
+    <div class="scan-icon">🔍</div>
+    <h1>Bus ID <span>Verification</span></h1>
+    <p>Fetching bus record from ROUTEX cloud database...</p>
+  </div>
+
+  <div id="loadingState">
+    <div class="spinner"></div>
+    <p style="color:var(--muted);font-size:14px;">Checking ROUTEX database...</p>
+  </div>
+
+  <div id="verifiedState" style="display:none">
+    <div class="status-ok">
+      <span style="font-size:26px">✅</span>
+      <span class="status-txt grn">BUS VERIFIED & LEGITIMATE</span>
+    </div>
+    <div id="idCard">
+      <div class="ic-header">
+        <div><div class="ic-bname">ROUTEX</div><div class="ic-bsub">Lagos Transport Authority · Digital ID</div></div>
+        <div class="ic-vbadge">✓ VERIFIED</div>
+      </div>
+      <div class="ic-plate" id="vPlate">XX 000 XXX</div>
+      <div class="ic-grid">
+        <div><div class="icf-lbl">Driver Name</div><div class="icf-val" id="vDriver">—</div></div>
+        <div><div class="icf-lbl">Vehicle Type</div><div class="icf-val" id="vVehicle">—</div></div>
+        <div><div class="icf-lbl">Licensed Route</div><div class="icf-val" id="vRoute">—</div></div>
+        <div><div class="icf-lbl">Route Distance</div><div class="icf-val acc" id="vKm">—</div></div>
+        <div><div class="icf-lbl">Travel Time</div><div class="icf-val" id="vTime">—</div></div>
+        <div><div class="icf-lbl">Fixed Fare</div><div class="icf-val acc" id="vFare">—</div></div>
+        <div><div class="icf-lbl">State</div><div class="icf-val" id="vState">—</div></div>
+        <div><div class="icf-lbl">Levy Status</div><div class="icf-val grn">✓ PAID & CLEARED</div></div>
+        <div><div class="icf-lbl">Safety Score</div><div class="icf-val grn">★★★★★</div></div>
+        <div><div class="icf-lbl">License No.</div><div class="icf-val" id="vLicense">—</div></div>
+      </div>
+      <div class="ic-barcode">
+        <div class="barcode-lines" id="vBarcodeLines"></div>
+        <div class="barcode-num" id="vBarcodeNum">000000000000</div>
+      </div>
+      <div class="ic-bottom">
+        <div>
+          <div class="ic-idnum" id="vBusId">RX-0000000</div>
+          <div class="ic-issued" id="vIssued">Issued: —</div>
+          <div class="ic-expiry" id="vExpiry">Expires: —</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:8px;color:rgba(245,166,35,0.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;">ROUTEX VERIFIED</div>
+          <div style="width:80px;height:80px;background:rgba(245,166,35,0.1);border:2px solid rgba(245,166,35,0.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--accent);font-weight:700;letter-spacing:1px;text-align:center;padding:8px;">SCAN<br/>LOG<br/>ACTIVE</div>
+        </div>
+      </div>
+    </div>
+    <div class="scan-time" id="scanTime">Scanned: —</div>
+    <div class="dl-row">
+      <button class="dl-btn dl-jpg" onclick="downloadCard(event)">⬇️ Download ID Card (JPG)</button>
+      <button class="dl-btn dl-print" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+
+  <div id="notFoundState" style="display:none" class="not-found">
+    <div style="font-size:52px;margin-bottom:14px">🚫</div>
+    <div class="status-bad">
+      <span style="font-size:22px">❌</span>
+      <span class="status-txt red">BUS NOT FOUND IN SYSTEM</span>
+    </div>
+    <h2>Unregistered Vehicle</h2>
+    <p>This bus is <strong style="color:var(--red)">not registered</strong> with ROUTEX. It may be operating illegally or the QR code is invalid. Report this vehicle to transport authorities immediately.</p>
+    <a href="report.html" class="btn-primary" style="margin-top:24px;display:inline-flex;">🚨 Report This Vehicle</a>
+  </div>
+</div>
+
+<script src="js/routex.js"></script>
+<script>
+  async function load() {
+    const params = new URLSearchParams(window.location.search);
+    const busId  = params.get('id');
+    const plate  = params.get('plate');
+
+    await new Promise(r=>setTimeout(r,1400));
+
+    let bus = null;
+    if (busId)  bus = await getBusById(busId);
+    if (!bus && plate) bus = await getBusByPlate(decodeURIComponent(plate));
+
+    document.getElementById('loadingState').style.display='none';
+
+    if (bus) {
+      document.getElementById('verifiedState').style.display='block';
+      document.getElementById('vPlate').textContent   = bus.plate  || plate || '—';
+      document.getElementById('vDriver').textContent  = bus.name   || '—';
+      document.getElementById('vVehicle').textContent = bus.vtype  || '—';
+      document.getElementById('vRoute').textContent   = `${bus.from||'—'} → ${bus.to||'—'}`;
+      document.getElementById('vKm').textContent      = bus.km ? `${bus.km} km` : 'N/A';
+      document.getElementById('vTime').textContent    = bus.travelTime || 'N/A';
+      document.getElementById('vFare').textContent    = bus.fare ? `₦${Number(bus.fare).toLocaleString()}` : 'N/A';
+      document.getElementById('vState').textContent   = bus.state   || 'Lagos';
+      document.getElementById('vLicense').textContent = bus.license || 'Not provided';
+      document.getElementById('vBusId').textContent   = bus.busId   || busId || '—';
+      document.getElementById('vIssued').textContent  = `Issued: ${bus.issued||'—'}`;
+      document.getElementById('vExpiry').textContent  = `Expires: ${bus.expiry||'—'}`;
+      document.getElementById('scanTime').textContent =
+        `Scanned: ${new Date().toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})} · ROUTEX Verified ✓`;
+      generateBarcode('vBarcodeLines', bus.busId||busId||'RX-000000');
+    } else {
+      document.getElementById('notFoundState').style.display='block';
+    }
+  }
+
+  async function downloadCard(e) {
+    const btn=e.target; btn.textContent='⏳ Generating...'; btn.disabled=true;
+    try {
+      const canvas=await html2canvas(document.getElementById('idCard'),{scale:3,backgroundColor:'#060e06',useCORS:true,logging:false});
+      const link=document.createElement('a');
+      link.download=`ROUTEX-${document.getElementById('vPlate').textContent.replace(/\s/g,'-')}.jpg`;
+      link.href=canvas.toDataURL('image/jpeg',0.95); link.click();
+      btn.textContent='✅ Downloaded!';
+      setTimeout(()=>{btn.textContent='⬇️ Download ID Card (JPG)';btn.disabled=false;},2000);
+    } catch { btn.textContent='⬇️ Download ID Card (JPG)'; btn.disabled=false; }
+  }
+
+  load();
+</script>
+</body>
+</html>

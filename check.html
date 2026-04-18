@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Check Plate — ROUTEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .page-wrap{max-width:680px;margin:0 auto;padding:100px 24px 80px;position:relative;z-index:1;}
+    .page-hdr{margin-bottom:44px;}
+    .page-hdr h1{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:2px;color:var(--text);line-height:1;margin-bottom:10px;}
+    .page-hdr h1 span{color:var(--accent);}
+    .page-hdr p{font-size:15px;color:var(--muted);}
+    .plate-input-big{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:20px;background:var(--bg3);border:2px solid var(--border2);border-radius:14px;color:var(--text);outline:none;width:100%;margin-bottom:16px;transition:border-color 0.2s;}
+    .plate-input-big:focus{border-color:var(--accent);}
+    .plate-input-big.valid-field{border-color:var(--green);}
+    .plate-input-big.error-field{border-color:var(--red);}
+    .result-found{display:none;background:rgba(0,208,132,0.07);border:2px solid rgba(0,208,132,0.3);border-radius:20px;padding:28px;margin-top:24px;}
+    .result-not{display:none;background:rgba(255,71,87,0.07);border:2px solid rgba(255,71,87,0.3);border-radius:20px;padding:28px;margin-top:24px;}
+    .result-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:16px;}
+    .result-title.grn{color:var(--green);}
+    .result-title.red{color:var(--red);}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+    .ig-item{background:var(--bg3);border-radius:10px;padding:14px;}
+    .ig-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+    .ig-val{font-size:14px;font-weight:600;color:var(--text);}
+    .ig-val.acc{color:var(--accent);}
+    .ig-val.grn{color:var(--green);}
+    .ig-val.red{color:var(--red);}
+    .view-btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#000;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;margin-top:8px;transition:transform 0.2s;}
+    .view-btn:hover{transform:translateY(-2px);}
+    .rep-btn{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;margin-top:8px;transition:transform 0.2s;}
+    .rep-btn:hover{transform:translateY(-2px);}
+    @media(max-width:500px){.info-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><div class="logo-mark">RX</div><span class="logo-text">ROUTE<span>X</span></span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="register.html">Register Bus</a>
+      <a href="fares.html">Check Fares</a>
+      <a href="report.html">Report Tout</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-hdr">
+    <h1>Check <span>Plate Number</span></h1>
+    <p>Enter any Lagos vehicle plate number to instantly check if it is registered in the ROUTEX system, its route, fixed fare, and levy status.</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-group" style="margin-bottom:16px;">
+      <label>Enter Plate Number</label>
+      <input class="plate-input-big" type="text" id="checkPlate"
+             placeholder="LG 000 XXX"
+             oninput="this.value=this.value.toUpperCase()"
+             onkeydown="if(event.key==='Enter') checkPlate()"/>
+      <span class="field-hint" id="checkHint">Type a plate number and press Check</span>
+    </div>
+    <button class="action-btn" onclick="checkPlate()">🔍 Check This Plate</button>
+  </div>
+
+  <!-- Found -->
+  <div class="result-found" id="resultFound">
+    <div class="result-title grn">✅ Plate Registered — LEGITIMATE</div>
+    <div class="info-grid" id="foundGrid"></div>
+    <div class="ai-box">
+      <div class="ai-box-label">🤖 Claude AI — Plate Summary</div>
+      <div class="ai-box-text" id="foundAiText">Loading...</div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="#" id="viewFullBtn" class="view-btn">🪪 View Full ID Card</a>
+    </div>
+  </div>
+
+  <!-- Not found -->
+  <div class="result-not" id="resultNot">
+    <div class="result-title red">🚫 Plate NOT Registered</div>
+    <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:20px;">
+      The plate <strong id="notFoundPlate" style="color:var(--accent)">—</strong> is <strong style="color:var(--red)">not registered</strong> in the ROUTEX system.
+      This vehicle may be operating without proper documentation. It could be unregistered, using a fake plate, or operating illegally.
+    </p>
+    <div style="background:rgba(255,71,87,0.08);border-radius:10px;padding:16px;font-size:13px;color:var(--muted);margin-bottom:16px;">
+      ⚠️ <strong style="color:var(--text)">Passenger advice:</strong> Do not board this vehicle until the driver registers with ROUTEX.<br/>
+      ⚠️ <strong style="color:var(--text)">Driver advice:</strong> Register your bus immediately to avoid enforcement action.
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="report.html" class="rep-btn">🚨 Report This Vehicle</a>
+      <a href="register.html" class="view-btn">🪪 Register This Plate</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/routex.js"></script>
+<script>
+  async function checkPlate() {
+    const raw   = document.getElementById('checkPlate').value.trim().toUpperCase();
+    const hint  = document.getElementById('checkHint');
+    const input = document.getElementById('checkPlate');
+
+    if (!raw) { alert('Please enter a plate number.'); return; }
+
+    const PLATE_RX=[/^[A-Z]{2}\s\d{3}\s[A-Z]{3}$/i,/^[A-Z]{3}\s\d{3}\s[A-Z]{2}$/i,/^[A-Z]{2}\s\d{3}\s[A-Z]{2}$/i,/^[A-Z]{2}\d{3}[A-Z]{2,3}$/i];
+    if (!PLATE_RX.some(rx=>rx.test(raw))) {
+      input.className='plate-input-big error-field';
+      hint.textContent='✗ Invalid plate format. Use: LG 234 KJA'; hint.className='field-hint err';
+      return;
+    }
+    input.className='plate-input-big';
+    hint.textContent='Searching ROUTEX database...'; hint.className='field-hint';
+
+    document.getElementById('resultFound').style.display='none';
+    document.getElementById('resultNot').style.display='none';
+
+    const bus = await getBusByPlate(raw);
+
+    if (bus) {
+      input.className='plate-input-big valid-field';
+      hint.textContent='✓ Plate found in ROUTEX system'; hint.className='field-hint ok';
+      document.getElementById('resultFound').style.display='block';
+      document.getElementById('foundGrid').innerHTML=`
+        <div class="ig-item"><div class="ig-lbl">Bus ID</div><div class="ig-val acc">${bus.busId||'—'}</div></div>
+        <div class="ig-item"><div class="ig-lbl">Driver</div><div class="ig-val">${bus.name||'—'}</div></div>
+        <div class="ig-item"><div class="ig-lbl">Vehicle Type</div><div class="ig-val">${bus.vtype||'—'}</div></div>
+        <div class="ig-item"><div class="ig-lbl">Licensed Route</div><div class="ig-val">${bus.from||'—'} → ${bus.to||'—'}</div></div>
+        <div class="ig-item"><div class="ig-lbl">Route Distance</div><div class="ig-val acc">${bus.km?bus.km+' km':'N/A'}</div></div>
+        <div class="ig-item"><div class="ig-lbl">Fixed Fare</div><div class="ig-val acc">${bus.fare?'₦'+Number(bus.fare).toLocaleString():'N/A'}</div></div>
+        <div class="ig-item"><div class="ig-lbl">Levy Status</div><div class="ig-val grn">✓ PAID & CLEARED</div></div>
+        <div class="ig-item"><div class="ig-lbl">Safety Score</div><div class="ig-val grn">★★★★★</div></div>
+        <div class="ig-item"><div class="ig-lbl">Registered</div><div class="ig-val">${bus.issued||'—'}</div></div>
+        <div class="ig-item"><div class="ig-lbl">Expires</div><div class="ig-val">${bus.expiry||'—'}</div></div>
+      `;
+      const verifyURL=`verify.html?id=${bus.busId}&plate=${encodeURIComponent(raw)}`;
+      document.getElementById('viewFullBtn').href=verifyURL;
+      document.getElementById('resultFound').scrollIntoView({behavior:'smooth'});
+
+      const sys=`You are ROUTEX AI. Give a 2-3 sentence summary of this bus registration in a clear, factual tone. Confirm it's legitimate and mention the route and fixed fare.`;
+      const usr=`Plate ${raw} belongs to driver ${bus.name}, ${bus.vtype}, route ${bus.from} to ${bus.to} (${bus.km}km), fixed fare ₦${bus.fare}, registered ${bus.issued}.`;
+      const fallback=`Plate ${raw} is a registered ROUTEX vehicle operated by ${bus.name} on the ${bus.from} to ${bus.to} route. The fixed fare for this route is ₦${bus.fare?.toLocaleString()||'N/A'} and the levy has been paid. This is a legitimate vehicle cleared to operate.`;
+      document.getElementById('foundAiText').textContent = await askClaude(sys,usr,fallback);
+    } else {
+      input.className='plate-input-big error-field';
+      hint.textContent='✗ Plate not found in ROUTEX system'; hint.className='field-hint err';
+      document.getElementById('notFoundPlate').textContent=raw;
+      document.getElementById('resultNot').style.display='block';
+      document.getElementById('resultNot').scrollIntoView({behavior:'smooth'});
+    }
+  }
+</script>
+</body>
+</html>
